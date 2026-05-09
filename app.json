@@ -1,0 +1,32 @@
+{
+  "expo": {
+    "name": "Meow Tarot",
+    "slug": "meow-tarot-app",
+    "scheme": "meowtarotapp",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "plugins": [
+      "expo-router",
+      "expo-localization"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "android": {
+      "package": "com.meowtarot.app",
+      "versionCode": 1,
+      "edgeToEdgeEnabled": true
+    },
+    "ios": {
+      "bundleIdentifier": "com.meowtarot.app",
+      "buildNumber": "1"
+    },
+    "web": {
+      "bundler": "metro"
+    }
+  }
+}

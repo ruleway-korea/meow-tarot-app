@@ -1,0 +1,82 @@
+[
+  {
+    "id": "major_00",
+    "name": "The Fool",
+    "name_kr": "바보",
+    "category": "Major Arcana",
+    "number": 0,
+    "image": "/images/cards/major_00.png",
+    "upright": {
+      "keywords": ["New Beginnings", "Innocence", "Spontaneity", "Free Spirit"],
+      "meaning": "A mystical kitten stands at the edge of a cliff, looking up at the moon with pure curiosity. This card signals a fresh start, a leap of faith, and the beginning of a magical journey where anything is possible."
+    },
+    "reversed": {
+      "keywords": ["Recklessness", "Risk-taking", "Inconsideration", "Disordered"],
+      "meaning": "The kitten is hesitant, fearing the fall rather than seeing the path. You may be rushing into something without thinking, or perhaps you are held back by an unnecessary fear of the unknown."
+    }
+  },
+  {
+    "id": "major_01",
+    "name": "The Magician",
+    "name_kr": "마법사",
+    "category": "Major Arcana",
+    "number": 1,
+    "image": "/images/cards/major_01.webp",
+    "upright": {
+      "keywords": ["Manifestation", "Resourcefulness", "Power", "Inspired Action"],
+      "meaning": "A wise cat sits with a paw raised, floating elements of the four suits around it. You have all the tools you need to create your own reality. It's time to focus and turn your dreams into tangible results."
+    },
+    "reversed": {
+      "keywords": ["Manipulation", "Poor Planning", "Untapped Talents", "Hidden Motives"],
+      "meaning": "The elements are out of balance. Be careful of those who might use their cleverness for harm, or check if you are wasting your potential on minor distractions."
+    }
+  },
+  {
+    "id": "major_06",
+    "name": "The Lovers",
+    "name_kr": "연인",
+    "category": "Major Arcana",
+    "number": 6,
+    "image": "/images/cards/major_06.webp",
+    "upright": {
+      "keywords": ["Love", "Harmony", "Relationships", "Values Alignment"],
+      "meaning": "Two cats sit together under a starlit canopy, their tails intertwined. This card represents a deep heart connection, harmony, and the making of choices that align with your truest self."
+    },
+    "reversed": {
+      "keywords": ["Self-love", "Disharmony", "Imbalance", "Misalignment of values"],
+      "meaning": "The tails are unravelling. There may be a lack of communication or a choice that doesn't feel right. It's a sign to look inward and find balance within yourself first."
+    }
+  },
+  {
+    "id": "major_10",
+    "name": "Wheel of Fortune",
+    "name_kr": "운명의 수레바퀴",
+    "category": "Major Arcana",
+    "number": 10,
+    "image": "/images/cards/major_10.webp",
+    "upright": {
+      "keywords": ["Good Luck", "Karma", "Life Cycles", "Destiny", "Turning Point"],
+      "meaning": "A black cat orbits a glowing cosmic clock. Luck is on your side, and the cycle of life is turning in your favor. Embrace the changes coming your way; they are leading you to your destiny."
+    },
+    "reversed": {
+      "keywords": ["Bad Luck", "Resistance to Change", "Breaking Cycles"],
+      "meaning": "The clock hands are stuttering. You might feel like things are out of your control or that luck has left you. Don't fight the wheel; instead, find the center of the storm and wait for the cycle to pass."
+    }
+  },
+  {
+    "id": "major_17",
+    "name": "The Star",
+    "name_kr": "별",
+    "category": "Major Arcana",
+    "number": 17,
+    "image": "/images/cards/major_17.png",
+    "upright": {
+      "keywords": ["Hope", "Faith", "Purpose", "Renewal", "Spirituality"],
+      "meaning": "A shimmering cat gazes at a bright celestial star, its fur reflecting the silver light. Hope is restored, and healing is underway. Believe in the universe and the purpose it has for you."
+    },
+    "reversed": {
+      "keywords": ["Lack of Faith", "Despair", "Self-trust", "Disconnection"],
+      "meaning": "The star's light is dimming. You may feel lost or hopeless, struggling to see the path ahead. It's time to reconnect with your inner light and trust that the universe hasn't forgotten you."
+    }
+  }
+]
