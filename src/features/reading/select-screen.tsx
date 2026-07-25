@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Image, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Alert, Image, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 
 import { Badge } from "../../components/primitives/badge";
@@ -8,7 +8,11 @@ import { Card } from "../../components/primitives/card";
 import { Heading } from "../../components/primitives/heading";
 import { LocalizedText } from "../../components/primitives/localized-text";
 import { Screen } from "../../components/primitives/screen";
+import { THREE_CARD_COST } from "../../constants/credit-costs";
 import { getCurrentLocale, t } from "../../lib/i18n/runtime";
+import { resolveCreditIdentifier } from "../../lib/reading/identifier";
+import { creditService } from "../../services/credit-service";
+import { useAuthStore } from "../../stores/auth-store";
 import { colors, radius, spacing, typography } from "../../theme";
 import { useReadingStore } from "../../stores/reading-store";
 import type { ReadingSpread } from "../../types/reading";
@@ -20,6 +24,8 @@ import {
   getReadingDeckDescription,
   getReadingDeckTitle,
 } from "./reading-copy";
+import { YearlySelectContent } from "./yearly-select-content";
+import { YearlyShuffleView } from "./yearly-shuffle-view";
 import {
   buildCandidateCards,
   buildConversation,
@@ -76,6 +82,7 @@ function SelectionCard({
 export function ReadingSelectScreen() {
   const router = useRouter();
   const locale = getCurrentLocale();
+  const user = useAuthStore((s) => s.user);
   const params = useLocalSearchParams<SearchParams>();
   const store = useReadingStore.getState();
 
@@ -86,6 +93,7 @@ export function ReadingSelectScreen() {
 
   const candidateCards = useMemo(() => buildCandidateCards(themeId, question, spread, 12), [question, spread, themeId]);
   const [pickedCardIds, setPickedCardIds] = useState<string[]>(() => store.selectedCardIds);
+  const [isContinuing, setIsContinuing] = useState(false);
 
   const pickedCards = useMemo(
     () => resolveSelectedCards(pickedCardIds, themeId, question, spread),
@@ -110,19 +118,50 @@ export function ReadingSelectScreen() {
     setPickedCardIds(candidateCards.slice(0, requiredCount).map((card) => card.image_url));
   };
 
-  const handleContinue = () => {
-    const nextCards = resolveSelectedCards(pickedCardIds, themeId, question, spread);
-    const nextMessages = buildConversation(themeId, question, spread, nextCards);
+  if (spread === "yearly") {
+    return <YearlyShuffleView />;
+  }
 
-    store.setReadingMode("chat");
-    store.setThemeId(themeId);
-    store.setSpread(spread as ReadingSpread);
-    store.setQuestion(question);
-    store.setSelectedCardIds(nextCards.map((card) => card.cardId));
-    store.setChatMessages(nextMessages);
-    store.setResultSummary("");
+  if (spread === "monthly-select") {
+    return <YearlySelectContent isAutoRevealed={false} />;
+  }
 
-    router.push("/reading/chat");
+  const handleContinue = async () => {
+    if (isContinuing) return;
+    setIsContinuing(true);
+
+    try {
+      if (spread === "triple") {
+        const identifier = await resolveCreditIdentifier(user);
+        const ok = await creditService.useCredits(identifier, THREE_CARD_COST, "chat");
+        if (!ok) {
+          Alert.alert(t("Common.error", "Error"), t("Toast.credit_insufficient", "크레딧이 부족합니다."));
+          return;
+        }
+      }
+
+      const nextCards = resolveSelectedCards(pickedCardIds, themeId, question, spread);
+      const nextMessages = buildConversation(themeId, question, spread, nextCards);
+      const sessionId =
+        typeof crypto !== "undefined" && "randomUUID" in crypto
+          ? crypto.randomUUID()
+          : `session-${Date.now()}`;
+
+      store.setReadingMode("result");
+      store.setThemeId(themeId);
+      store.setSpread(spread as ReadingSpread);
+      store.setQuestion(question);
+      store.setSelectedCardIds(nextCards.map((card) => card.cardId));
+      store.setChatMessages(nextMessages);
+      store.setResultSummary("");
+      store.setSessionId(sessionId);
+
+      router.push("/reading/result");
+    } catch (error) {
+      Alert.alert(t("Common.error", "Error"), error instanceof Error ? error.message : "Unknown error");
+    } finally {
+      setIsContinuing(false);
+    }
   };
 
   return (
@@ -173,7 +212,7 @@ export function ReadingSelectScreen() {
       </ScrollView>
 
       <View style={styles.footer}>
-        <Button onPress={handleContinue} style={styles.primaryAction} disabled={pickedCardIds.length < requiredCount}>
+        <Button onPress={handleContinue} style={styles.primaryAction} disabled={pickedCardIds.length < requiredCount || isContinuing}>
           {getReadingCtaLabel(requiredCount - pickedCardIds.length)}
         </Button>
       </View>

@@ -47,6 +47,17 @@ function createHost(tag: string, role?: string) {
 
 vi.mock("react-native", () => ({
   View: createHost("div"),
+  ScrollView: function ScrollView({ children, contentContainerStyle, ...props }: any) {
+    return React.createElement(
+      "section",
+      {
+        ...props,
+        "data-scroll-container": "true",
+        "data-content-style": styleSummary(contentContainerStyle),
+      },
+      children,
+    );
+  },
   Text: createHost("span"),
   TextInput: createHost("input"),
   Pressable: createHost("button", "button"),
@@ -107,6 +118,8 @@ describe("primitive smoke", () => {
     );
 
     expect(markup).toContain('data-testid="screen-shell"');
+    expect(markup).toContain('data-scroll-container="true"');
+    expect(markup).toContain("maxWidth:520");
     expect(markup).toContain('data-testid="card-shell"');
     expect(markup).toContain('data-testid="primary-cta"');
     expect(markup).toContain(`data-gradient-colors="${colors.primaryGradientStart} -&gt; ${colors.primaryGradientEnd}"`);

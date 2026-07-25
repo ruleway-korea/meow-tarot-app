@@ -12,7 +12,8 @@
     "daily_refill_old": "300 Credits",
     "daily_refill_new": "1000 Credits",
     "launch_event": "Launch Event",
-    "event_period": "Until Feb 28"
+    "event_period": "Until Feb 28",
+    "lucky_reading": "✨ Get Daily Lucky Charm"
   },
   "Metadata": {
     "title": "Meow Tarot - Mystical AI Tarot with Master Cat Mio",
@@ -317,6 +318,13 @@
     "ad_success": "Ad reward 300 credits have been charged! 🐾",
     "ad_fail": "Failed to load advertisement!",
     "coming_soon": "Coming Soon",
+    "coming_soon_title": "Coming Soon",
+    "coming_soon_desc": "We are preparing local payment options.\nPlease check back soon!",
+    "coming_soon_hint": "More convenient payment methods are on the way.",
+    "payment_open_web": "Continue to PayPal Checkout",
+    "payment_opening": "Opening checkout...",
+    "payment_web_desc": "Complete your purchase securely on meowtarot.app with PayPal, then return here to see updated credits.",
+    "payment_return_hint": "After payment, return to the app to refresh your credits.",
     "payment_success_title": "Payment Successful!",
     "payment_success_desc1": "Your payment of {amount} is complete.",
     "payment_success_desc2": "{credits} credits have been added. 🐾",

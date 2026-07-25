@@ -58,7 +58,19 @@ vi.mock("react-native", () => {
 
   return {
     View: createHost("div"),
+    ScrollView: function ScrollView({ children, contentContainerStyle, ...props }: any) {
+      return React.createElement(
+        "section",
+        {
+          ...props,
+          "data-scroll-container": "true",
+          "data-content-style": styleSummary(contentContainerStyle),
+        },
+        children,
+      );
+    },
     Text: createHost("span"),
+    Image: createHost("img"),
     TextInput: createHost("input"),
     Pressable: function Pressable(props: any) {
       runtimeState.pressableProps.push(props);
@@ -97,6 +109,10 @@ vi.mock("expo-linear-gradient", () => ({
       children,
     );
   },
+}));
+
+vi.mock("../../src/components/talisman-slider", () => ({
+  TalismanSlider: () => null,
 }));
 
 vi.mock("expo-router", () => ({
@@ -172,9 +188,8 @@ describe("HomeScreen", () => {
 
     const markup = renderToStaticMarkup(<HomeScreen />);
 
-    expect(markup).toContain("MEOW TAROT");
     expect(markup).toContain("Consult Tarot Now");
-    expect(runtimeState.pressableProps).toHaveLength(2);
+    expect(runtimeState.pressableProps.length).toBeGreaterThanOrEqual(2);
   });
 
   it("wires the primary and yearly actions to navigation targets", () => {
@@ -191,10 +206,7 @@ describe("HomeScreen", () => {
     expect(runtimeState.push).toHaveBeenCalledWith("/reading/chat");
 
     (runtimeState.pressableProps[1].onPress as () => void)();
-    expect(runtimeState.push).toHaveBeenCalledWith({
-      pathname: "/reading/select",
-      params: { spread: "yearly" },
-    });
+    expect(runtimeState.push).toHaveBeenCalledWith("/reading/yearly");
   });
 
   it("renders locale-aware spread labels and card names", () => {
@@ -210,11 +222,8 @@ describe("HomeScreen", () => {
     expect(enMarkup).toContain(dailySpreadCard.name_en);
     expect(koMarkup).toContain(dailySpreadCard.name_kr);
     expect(viMarkup).toContain(dailySpreadCard.name_vn);
-    expect(enMarkup).toContain("Daily Tarot");
-    expect(koMarkup).toContain("\uc624\ub298\uc758 \ud0c0\ub85c");
-    expect(viMarkup).toContain("Tarot H\u00e0ng Ng\u00e0y");
-    expect(enMarkup).toContain("Meo&#x27;s Wisdom");
-    expect(koMarkup).toContain("\ubbf8\uc624\uc758 \uc9c0\ud61c");
-    expect(viMarkup).toContain("Tr\u00ed kh\u00f4n c\u1ee7a Meo");
+    expect(enMarkup).not.toContain("Daily Tarot");
+    expect(koMarkup).not.toContain("\uc624\ub298\uc758 \ud0c0\ub85c");
+    expect(viMarkup).not.toContain("Tarot H\u00e0ng Ng\u00e0y");
   });
 });

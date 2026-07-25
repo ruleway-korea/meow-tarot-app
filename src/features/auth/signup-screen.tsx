@@ -9,8 +9,7 @@ import { Input } from "../../components/primitives/input";
 import { LocalizedText } from "../../components/primitives/localized-text";
 import { Screen } from "../../components/primitives/screen";
 import { useI18n } from "../../lib/i18n";
-import { normalizeAuthCallbackUrl } from "../../lib/deeplink";
-import { useAuthStore } from "../../stores/auth-store";
+import { authService } from "../../services";
 import { colors, radius, spacing } from "../../theme";
 
 type SearchParams = {
@@ -26,25 +25,18 @@ function firstSearchParam(value: string | string[] | undefined): string | undefi
 }
 
 export default function SignupScreen() {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const router = useRouter();
   const { returnUrl: rawReturnUrl } = useLocalSearchParams<SearchParams>();
   const returnUrl = firstSearchParam(rawReturnUrl);
-  const signUp = useAuthStore((state) => state.signUp);
   const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isEmailSent, setIsEmailSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function handleSubmit() {
-    if (!email || !password) {
+    if (!email) {
       setError(t("Signup.error_fail"));
-      return;
-    }
-
-    if (password !== confirmPassword) {
-      setError(t("Signup.error_mismatch"));
       return;
     }
 
@@ -52,17 +44,9 @@ export default function SignupScreen() {
     setError(null);
 
     try {
-      const session = await signUp({ email, password });
-
-      if (returnUrl && session) {
-        router.replace(normalizeAuthCallbackUrl(returnUrl) as Parameters<typeof router.replace>[0]);
-        return;
-      }
-
-      router.replace({
-        pathname: "/auth/login",
-        params: returnUrl ? { returnUrl } : undefined,
-      });
+      const guestId = await authService.getGuestId();
+      await authService.signInWithOtp(email, locale, guestId, returnUrl);
+      setIsEmailSent(true);
     } catch {
       setError(t("Signup.error_fail"));
     } finally {
@@ -109,33 +93,8 @@ export default function SignupScreen() {
             />
           </View>
 
-          <View style={styles.fieldBlock}>
-            <LocalizedText style={styles.label}>{t("Signup.password_label")}</LocalizedText>
-            <Input
-              autoCapitalize="none"
-              autoComplete="new-password"
-              onChangeText={setPassword}
-              placeholder={t("Signup.password_label")}
-              secureTextEntry
-              textContentType="newPassword"
-              value={password}
-            />
-          </View>
-
-          <View style={styles.fieldBlock}>
-            <LocalizedText style={styles.label}>{t("Signup.confirm_password_label")}</LocalizedText>
-            <Input
-              autoCapitalize="none"
-              autoComplete="new-password"
-              onChangeText={setConfirmPassword}
-              placeholder={t("Signup.confirm_password_label")}
-              secureTextEntry
-              textContentType="newPassword"
-              value={confirmPassword}
-            />
-          </View>
-
           {error ? <LocalizedText style={styles.error}>{error}</LocalizedText> : null}
+          {isEmailSent ? <LocalizedText style={styles.notice}>{t("Signup.check_spam")}</LocalizedText> : null}
 
           <Button onPress={handleSubmit} style={styles.primaryAction}>
             {isSubmitting ? t("Signup.weaving_fate") : t("Signup.signup_button")}
@@ -220,6 +179,11 @@ const styles = StyleSheet.create({
   },
   error: {
     color: colors.danger,
+    fontSize: 13,
+    lineHeight: 18,
+  },
+  notice: {
+    color: colors.accent,
     fontSize: 13,
     lineHeight: 18,
   },

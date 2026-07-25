@@ -12,7 +12,8 @@
     "daily_refill_old": "300크레딧",
     "daily_refill_new": "1000크레딧",
     "launch_event": "런칭 이벤트",
-    "event_period": "~ 2월 28일까지"
+    "event_period": "~ 2월 28일까지",
+    "lucky_reading": "✨ 오늘의 행운 부적 받기"
   },
   "Metadata": {
     "title": "미오 타로 - 신비로운 고양이 마스터 미오와 함께하는 AI 타로",
@@ -320,6 +321,10 @@
     "coming_soon_title": "준비 중입니다",
     "coming_soon_desc": "국내 결제 서비스를 준비하고 있습니다냥.\n조금만 기다려주세요! 🐾",
     "coming_soon_hint": "더 편리한 결제 수단으로 곧 찾아올게요!",
+    "payment_open_web": "PayPal 결제 페이지로 이동",
+    "payment_opening": "결제 페이지 여는 중...",
+    "payment_web_desc": "meowtarot.app에서 PayPal로 안전하게 결제한 뒤, 앱으로 돌아오면 크레딧이 반영됩니다.",
+    "payment_return_hint": "결제 후 앱으로 돌아오면 크레딧이 갱신됩니다.",
     "payment_success_title": "결제 성공!",
     "payment_success_desc1": "{amount} 결제가 완료되었습니다.",
     "payment_success_desc2": "{credits} 크레딧이 충전되었습니다냥. 🐾",

@@ -50,7 +50,7 @@ function mergeHeaders(...headersList: Array<HeadersInit | undefined>): Headers {
       continue;
     }
 
-    new Headers(entry).forEach((value, key) => {
+    new Headers(entry).forEach((value: string, key: string) => {
       headers.set(key, value ?? "");
     });
   }
@@ -98,7 +98,7 @@ async function prepareBody(body: unknown, headers: Headers): Promise<RequestInit
 
 function normalizeHeaders(headers: Headers): Record<string, string> {
   const normalized: Record<string, string> = {};
-  headers.forEach((value, key) => {
+  headers.forEach((value: string, key: string) => {
     normalized[key] = value ?? "";
   });
   return normalized;

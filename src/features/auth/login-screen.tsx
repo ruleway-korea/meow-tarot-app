@@ -9,8 +9,7 @@ import { Input } from "../../components/primitives/input";
 import { LocalizedText } from "../../components/primitives/localized-text";
 import { Screen } from "../../components/primitives/screen";
 import { useI18n } from "../../lib/i18n";
-import { normalizeAuthCallbackUrl } from "../../lib/deeplink";
-import { useAuthStore } from "../../stores/auth-store";
+import { authService } from "../../services";
 import { colors, radius, spacing } from "../../theme";
 
 import { getLoginCopy } from "./auth-copy";
@@ -33,14 +32,13 @@ export default function LoginScreen() {
   const router = useRouter();
   const { returnUrl: rawReturnUrl } = useLocalSearchParams<SearchParams>();
   const returnUrl = firstSearchParam(rawReturnUrl);
-  const signIn = useAuthStore((state) => state.signIn);
   const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isEmailSent, setIsEmailSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function handleSubmit() {
-    if (!email || !password) {
+    if (!email) {
       setError(copy.errorLabel);
       return;
     }
@@ -49,13 +47,21 @@ export default function LoginScreen() {
     setError(null);
 
     try {
-      await signIn({ email, password });
-      const destination = (returnUrl ? normalizeAuthCallbackUrl(returnUrl) : "/") as Parameters<typeof router.replace>[0];
-      router.replace(destination);
+      const guestId = await authService.getGuestId();
+      await authService.signInWithOtp(email, locale, guestId, returnUrl);
+      setIsEmailSent(true);
     } catch {
       setError(copy.errorLabel);
     } finally {
       setIsSubmitting(false);
+    }
+  }
+
+  async function handleSocialLogin(provider: "google" | "facebook") {
+    try {
+      await authService.signInWithOAuth(provider);
+    } catch {
+      setError(copy.errorLabel);
     }
   }
 
@@ -98,24 +104,29 @@ export default function LoginScreen() {
             />
           </View>
 
-          <View style={styles.fieldBlock}>
-            <LocalizedText style={styles.label}>{copy.passwordLabel}</LocalizedText>
-            <Input
-              autoCapitalize="none"
-              autoComplete="password"
-              onChangeText={setPassword}
-              placeholder={copy.passwordPlaceholder}
-              secureTextEntry
-              textContentType="password"
-              value={password}
-            />
-          </View>
-
           {error ? <LocalizedText style={styles.error}>{error}</LocalizedText> : null}
+          {isEmailSent ? <LocalizedText style={styles.notice}>{copy.emailSentLabel}</LocalizedText> : null}
 
           <Button onPress={handleSubmit} style={styles.primaryAction}>
             {isSubmitting ? copy.submittingLabel : copy.submitLabel}
           </Button>
+
+          <View style={styles.dividerRow}>
+            <View style={styles.dividerLine} />
+            <LocalizedText muted style={styles.dividerLabel}>
+              {copy.dividerLabel}
+            </LocalizedText>
+            <View style={styles.dividerLine} />
+          </View>
+
+          <View style={styles.socialRow}>
+            <Button onPress={() => handleSocialLogin("google")} style={styles.socialButton} variant="secondary">
+              {copy.googleLabel}
+            </Button>
+            <Button disabled style={styles.socialButton} variant="ghost">
+              {`${copy.facebookLabel} · ${copy.comingSoonLabel}`}
+            </Button>
+          </View>
 
           <View style={styles.linkRow}>
             <LocalizedText muted style={styles.linkPrompt}>
@@ -199,8 +210,36 @@ const styles = StyleSheet.create({
     fontSize: 13,
     lineHeight: 18,
   },
+  notice: {
+    color: colors.accent,
+    fontSize: 13,
+    lineHeight: 18,
+  },
   primaryAction: {
     alignSelf: "stretch",
+  },
+  dividerRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.sm,
+  },
+  dividerLine: {
+    flex: 1,
+    height: 1,
+    backgroundColor: colors.border,
+  },
+  dividerLabel: {
+    fontSize: 11,
+    lineHeight: 14,
+    textTransform: "uppercase",
+    letterSpacing: 1,
+  },
+  socialRow: {
+    flexDirection: "row",
+    gap: spacing.sm,
+  },
+  socialButton: {
+    flex: 1,
   },
   linkRow: {
     alignItems: "center",

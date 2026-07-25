@@ -35,14 +35,9 @@ function ThemeOption({
       onPress={onPress}
       style={[styles.themeOption, selected && styles.themeOptionSelected]}
     >
-      <View style={styles.themeOptionIconShell}>
-        <LocalizedText style={styles.themeOptionIcon}>{getThemeIcon(themeId)}</LocalizedText>
-      </View>
-      <Heading level={4} style={styles.themeOptionTitle}>
+      <LocalizedText style={styles.themeOptionIcon}>{getThemeIcon(themeId)}</LocalizedText>
+      <LocalizedText style={[styles.themeOptionTitle, selected && styles.themeOptionTitleSelected]}>
         {getThemeLabel(themeId)}
-      </Heading>
-      <LocalizedText muted style={styles.themeOptionDescription}>
-        {getThemeDescription(themeId)}
       </LocalizedText>
     </Pressable>
   );
@@ -157,8 +152,10 @@ export function ReadingThemeScreen() {
             onPress={() => setSpread("single")}
             style={[styles.spreadOption, spread === "single" && styles.spreadOptionSelected]}
           >
-            <LocalizedText style={styles.spreadOptionTitle}>{t("ReadingMode.single_card")}</LocalizedText>
-            <LocalizedText muted style={styles.spreadOptionDescription}>
+            <LocalizedText style={[styles.spreadOptionTitle, spread === "single" && styles.spreadOptionTitleSelected]}>
+              {t("ReadingMode.single_card")}
+            </LocalizedText>
+            <LocalizedText style={[styles.spreadOptionDescription, spread === "single" && styles.spreadOptionTitleSelected]}>
               {t("ReadingMode.single_desc")}
             </LocalizedText>
           </Pressable>
@@ -167,8 +164,10 @@ export function ReadingThemeScreen() {
             onPress={() => setSpread("triple")}
             style={[styles.spreadOption, spread === "triple" && styles.spreadOptionSelected]}
           >
-            <LocalizedText style={styles.spreadOptionTitle}>{t("ReadingMode.three_card")}</LocalizedText>
-            <LocalizedText muted style={styles.spreadOptionDescription}>
+            <LocalizedText style={[styles.spreadOptionTitle, spread === "triple" && styles.spreadOptionTitleSelected]}>
+              {t("ReadingMode.three_card")}
+            </LocalizedText>
+            <LocalizedText style={[styles.spreadOptionDescription, spread === "triple" && styles.spreadOptionTitleSelected]}>
               {t("ReadingMode.three_desc")}
             </LocalizedText>
           </Pressable>
@@ -215,9 +214,12 @@ const styles = StyleSheet.create({
     alignSelf: "flex-start",
   },
   title: {
-    fontSize: 34,
-    lineHeight: 38,
+    fontSize: 22,
+    lineHeight: 28,
     maxWidth: 320,
+    color: "#D4AF37",        // web: gold-text
+    textTransform: "uppercase",
+    letterSpacing: 2,
   },
   subtitle: {
     color: colors.accent,
@@ -245,45 +247,38 @@ const styles = StyleSheet.create({
   themeGrid: {
     flexDirection: "row",
     flexWrap: "wrap",
-    gap: spacing.sm,
+    gap: spacing.md,  // web: gap-3 = 12px
   },
   themeOption: {
-    flexBasis: "48%",
+    flexBasis: "30%",    // web: grid-cols-3 → 3열 레이아웃
     flexGrow: 1,
-    borderRadius: radius.lg,
+    borderRadius: radius.lg,   // web: glass-card = border-radius 16px
     borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-    padding: spacing.md,
-    gap: spacing.xs,
+    borderColor: "rgba(255,255,255,0.2)",  // web: glass-card border
+    backgroundColor: "rgba(255,255,255,0.05)", // web: glass-card bg
+    padding: spacing.lg,       // web: p-4 = 16px
+    gap: spacing.sm,           // web: gap-2 = 8px
+    alignItems: "center",      // web: flex flex-col items-center
   },
   themeOptionSelected: {
     borderColor: colors.accent,
-    backgroundColor: colors.surfaceAlt,
-  },
-  themeOptionIconShell: {
-    width: 36,
-    height: 36,
-    borderRadius: radius.full,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: colors.backgroundElevated,
-    borderWidth: 1,
-    borderColor: colors.borderSoft,
+    backgroundColor: "rgba(109,40,217,0.3)", // web: bg-[--mystic-purple]/30
   },
   themeOptionIcon: {
-    color: colors.accent,
-    fontSize: 18,
-    lineHeight: 22,
-    fontFamily: typography.monoFontFamily.default,
+    fontSize: 24,              // web: text-2xl = 24px
+    lineHeight: 30,
+    textAlign: "center",
   },
   themeOptionTitle: {
-    fontSize: 14,
-    lineHeight: 18,
+    fontSize: 10,              // web: text-[10px]
+    fontWeight: "700",         // web: font-bold
+    color: "rgba(173,165,191,0.8)", // web: text-gray-400 inactive
+    textTransform: "uppercase", // web: uppercase
+    letterSpacing: 0.5,        // web: tracking-wider
+    textAlign: "center",
   },
-  themeOptionDescription: {
-    fontSize: 12,
-    lineHeight: 16,
+  themeOptionTitleSelected: {
+    color: colors.text,         // web: text-white active
   },
   inputCard: {
     backgroundColor: colors.surfaceMuted,
@@ -332,24 +327,35 @@ const styles = StyleSheet.create({
   },
   spreadOption: {
     flex: 1,
-    borderRadius: radius.lg,
+    borderRadius: radius.xl,       // web: rounded-xl = 12px
     borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-    padding: spacing.md,
+    borderColor: "rgba(255,255,255,0.1)", // web: border-white/10
+    backgroundColor: "rgba(255,255,255,0.05)", // web: bg-white/5
+    padding: spacing.lg,            // web: p-4 = 16px
     gap: spacing.xs,
+    alignItems: "center",
   },
   spreadOptionSelected: {
-    borderColor: colors.accent,
-    backgroundColor: colors.backgroundElevated,
+    borderColor: "#D4AF37",
+    backgroundColor: "#D4AF37",
   },
   spreadOptionTitle: {
-    fontSize: 14,
-    lineHeight: 18,
+    fontSize: 10,
+    fontWeight: "700",
+    textTransform: "uppercase",
+    letterSpacing: 0.5,
+    textAlign: "center",
+    color: colors.text,
   },
   spreadOptionDescription: {
-    fontSize: 12,
-    lineHeight: 16,
+    fontSize: 10,
+    textAlign: "center",
+    opacity: 0.7,
+    color: colors.mutedText,
+  },
+  spreadOptionTitleSelected: {
+    color: "#000000",   // web: text-black when selected (gold bg)
+    opacity: 1,
   },
   primaryAction: {
     marginTop: spacing.xs,

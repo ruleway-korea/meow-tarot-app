@@ -55,6 +55,7 @@ vi.mock("react-native", () => {
     Text: createHost("span"),
     TextInput: createHost("input"),
     ScrollView: createHost("div"),
+    Alert: { alert: vi.fn() },
     Pressable: HostButton,
     Image: HostImage,
     StyleSheet: {
@@ -69,6 +70,10 @@ vi.mock("react-native", () => {
       },
     },
     Platform: { OS: "web" },
+    Share: { share: vi.fn(async () => undefined) },
+    AppState: {
+      addEventListener: () => ({ remove: () => undefined }),
+    },
   };
 });
 
@@ -78,6 +83,18 @@ vi.mock("react-native-safe-area-context", () => ({
 
 vi.mock("expo-linear-gradient", () => ({
   LinearGradient: createHost("div"),
+}));
+
+vi.mock("expo-sharing", () => ({
+  isAvailableAsync: vi.fn(async () => false),
+  shareAsync: vi.fn(async () => undefined),
+}));
+
+vi.mock("expo-file-system", () => ({
+  cacheDirectory: "/cache/",
+  downloadAsync: vi.fn(async () => ({ status: 200, uri: "file:///cache/test.png" })),
+  writeAsStringAsync: vi.fn(async () => undefined),
+  EncodingType: { UTF8: "utf8" },
 }));
 
 vi.mock("expo-router", () => ({
@@ -131,9 +148,14 @@ vi.mock("../../src/lib/i18n/runtime", () => ({
         "Result.meo_wisdom": "Meo's Wisdom",
         "Result.default_title": "Tarot Reading",
         "Result.go_home": "Go Home",
+        "Result.yearly_monthly_title": "Yearly / Monthly Reading",
+        "Yearly.return_home": "Go Home",
         "Chat.welcome": "Hello! I am Mio.",
         "Chat.interpreting": "Mio is reading your cards...",
         "Reading.invoking": "Invoking the cats...",
+        "Reading.shuffling": "Shuffling...",
+        "Reading.shuffling_desc": "Close your eyes and focus on your feeling.",
+        "Reading.touch_to_stop": "Touch to Stop",
         "Reading.months.0": "Jan",
         "Reading.months.1": "Feb",
         "Reading.months.2": "Mar",
@@ -175,9 +197,14 @@ vi.mock("../../src/lib/i18n/runtime", () => ({
         "Result.meo_wisdom": "묘의 지혜",
         "Result.default_title": "타로 해석",
         "Result.go_home": "홈으로",
+        "Result.yearly_monthly_title": "연간/월간 Tarot 해석",
+        "Yearly.return_home": "홈으로",
         "Chat.welcome": "안녕하세요! 미오예요.",
         "Chat.interpreting": "미오가 카드를 읽고 있어요...",
         "Reading.invoking": "고양이들을 불러오는 중...",
+        "Reading.shuffling": "카드를 섞는 중...",
+        "Reading.shuffling_desc": "눈을 감고 당신의 기운에 집중하세요.",
+        "Reading.touch_to_stop": "터치해서 멈추기",
         "Reading.months.0": "1월",
         "Reading.months.1": "2월",
         "Reading.months.2": "3월",
@@ -250,6 +277,80 @@ vi.mock("../../src/stores/reading-store", () => ({
   ),
 }));
 
+vi.mock("../../src/features/reading/yearly-shuffle-view", () => ({
+  YearlyShuffleView: () => {
+    const React = require("react");
+    return React.createElement("span", null, "카드를 섞는 중");
+  },
+}));
+
+vi.mock("../../src/features/reading/yearly-select-content", () => ({
+  YearlySelectContent: () => {
+    const React = require("react");
+    return React.createElement("span", null, "Yearly Select");
+  },
+}));
+
+vi.mock("../../src/hooks/use-credits", () => ({
+  useCredits: () => ({
+    credits: { free: 1000, paid: 0 },
+    guestId: "guest-test",
+    isLoading: false,
+    refreshCredits: vi.fn(),
+  }),
+}));
+
+vi.mock("../../src/stores/yearly-reading-store", () => ({
+  useYearlyReadingStore: Object.assign(
+    (selector: (state: {
+      readings: Record<string, unknown>;
+      reset: () => void;
+      initialize: () => Promise<void>;
+      startYearlyReading: () => Promise<{ success: boolean }>;
+      revealYearlyReading: () => Promise<void>;
+    }) => unknown) =>
+      selector({
+        readings: {},
+        reset: vi.fn(),
+        initialize: vi.fn(async () => undefined),
+        startYearlyReading: vi.fn(async () => ({ success: true })),
+        revealYearlyReading: vi.fn(async () => undefined),
+      }),
+    {
+      getState: () => ({ readings: {}, reset: vi.fn() }),
+    },
+  ),
+}));
+
+vi.mock("../../src/stores/auth-store", () => ({
+  useAuthStore: (selector: (state: { user: null }) => unknown) => selector({ user: null }),
+}));
+
+vi.mock("../../src/services/credit-service", () => ({
+  creditService: {
+    useCredits: vi.fn(async () => true),
+    getCredits: vi.fn(async () => ({ free_credits: 1000, paid_credits: 0 })),
+  },
+}));
+
+vi.mock("../../src/services/ai-api", () => ({
+  aiApi: {
+    isConfigured: () => false,
+    streamCounselingResult: vi.fn(),
+  },
+}));
+
+vi.mock("../../src/services/history-service", () => ({
+  historyService: {
+    saveReading: vi.fn(),
+  },
+}));
+
+vi.mock("../../src/lib/reading/identifier", () => ({
+  resolveCreditIdentifier: vi.fn(async () => ({ guestId: "guest-test" })),
+  resolveChatIdentifier: vi.fn(async () => ({ guest_id: "guest-test" })),
+}));
+
 const cards = tarotDataFull as Array<Record<string, unknown>>;
 const yearlyFixtureCards = cards.slice(0, 12);
 
@@ -265,7 +366,7 @@ describe("reading flow smoke", () => {
     expect(markup).toContain("Reveal Card");
   });
 
-  it("renders the yearly select screen with month-aware labels", async () => {
+  it("renders the yearly select screen with shuffle flow", async () => {
     const { ReadingSelectScreen } = await import("../../src/features/reading/select-screen");
 
     runtimeState.locale = "ko";
@@ -277,9 +378,7 @@ describe("reading flow smoke", () => {
 
     const markup = renderToStaticMarkup(<ReadingSelectScreen />);
 
-    expect(markup).toContain("연간 운세");
-    expect(markup).toContain("12개월");
-    expect(markup).toContain("1월");
+    expect(markup).toContain("카드를 섞는 중");
     expect(markup).not.toContain("3-Card Spread");
   });
 
@@ -300,10 +399,9 @@ describe("reading flow smoke", () => {
 
     const markup = renderToStaticMarkup(<ReadingResultScreen />);
 
-    expect(markup).toContain("묘의 지혜");
+    expect(markup).toContain("연간/월간 Tarot 해석");
     expect(markup).toContain("1월");
     expect(markup).toContain("12월");
-    expect(markup).toContain("이번 해의 흐름은 어떨까요?");
     expect(markup).not.toContain("Upright");
     expect(markup).not.toContain("Back to Chat");
     expect(markup).not.toContain("Change Cards");

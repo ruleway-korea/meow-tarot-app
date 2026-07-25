@@ -21,7 +21,7 @@ export function Card({ children, style, contentStyle, ...props }: CardProps) {
 const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.surface,
-    borderColor: colors.border,
+    borderColor: "rgba(255, 255, 255, 0.2)",
     borderWidth: 1,
     borderRadius: radius.lg,
     ...shadows.card,

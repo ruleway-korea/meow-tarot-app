@@ -1,5 +1,5 @@
-import { useMemo } from "react";
-import { Image, ScrollView, StyleSheet, View } from "react-native";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ActivityIndicator, Image, ScrollView, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 
 import { Badge } from "../../components/primitives/badge";
@@ -8,11 +8,19 @@ import { Card } from "../../components/primitives/card";
 import { Heading } from "../../components/primitives/heading";
 import { LocalizedText } from "../../components/primitives/localized-text";
 import { Screen } from "../../components/primitives/screen";
-import { t } from "../../lib/i18n/runtime";
+import { getCurrentLocale, t } from "../../lib/i18n/runtime";
+import { buildOrientationPayload } from "../../lib/reading/card-orientation";
+import { resolveChatIdentifier } from "../../lib/reading/identifier";
+import { aiApi } from "../../services/ai-api";
+import { historyService } from "../../services/history-service";
+import { useAuthStore } from "../../stores/auth-store";
 import { useReadingStore } from "../../stores/reading-store";
+import { useYearlyReadingStore } from "../../stores/yearly-reading-store";
+import type { MonthData, MonthReading } from "../../types/reading";
 import { colors, radius, spacing } from "../../theme";
 
 import { getCardImageSource } from "./card-assets";
+import { FortuneTimelineView } from "./fortune-timeline-view";
 import { getBackToChatLabel, getCardOrientationLabel, getReadingDeckTitle } from "./reading-copy";
 import {
   buildConversation,
@@ -21,6 +29,7 @@ import {
   getThemeLabel,
   resolveSelectedCards,
 } from "./reading-utils";
+import { buildMonthDataList } from "./yearly-utils";
 
 function ReadingCardPanel({
   imageUrl,
@@ -76,13 +85,66 @@ function ReadingCardPanel({
 
 export function ReadingResultScreen() {
   const router = useRouter();
+  const locale = getCurrentLocale();
+  const user = useAuthStore((s) => s.user);
   const themeId = useReadingStore((state) => state.themeId);
   const spread = useReadingStore((state) => state.spread);
   const question = useReadingStore((state) => state.question);
   const selectedCardIds = useReadingStore((state) => state.selectedCardIds);
   const chatMessages = useReadingStore((state) => state.chatMessages);
   const resultSummary = useReadingStore((state) => state.resultSummary);
+  const setResultSummary = useReadingStore((state) => state.setResultSummary);
   const resetReading = useReadingStore((state) => state.resetReading);
+  const yearlyReadings = useYearlyReadingStore((state) => state.readings);
+
+  const [isGenerating, setIsGenerating] = useState(false);
+  const hasSavedRef = useRef(false);
+
+  const isYearlyFlow = spread === "yearly" || spread === "monthly-select";
+
+  const fallbackYearlyReadings = useMemo(() => {
+    if (Object.keys(yearlyReadings).length > 0) return yearlyReadings;
+
+    const monthList = buildMonthDataList();
+    const cards = resolveSelectedCards(selectedCardIds, themeId, question, spread);
+    const map: Record<string, MonthReading> = {};
+
+    cards.forEach((card, index) => {
+      const month = monthList[index];
+      if (!month) return;
+      map[month.id] = {
+        monthId: month.id,
+        status: "done",
+        card: {
+          name: card.name,
+          image: card.imageUrl,
+          imageUrl: card.imageUrl,
+          category: card.category,
+          number: card.number,
+        },
+        isReversed: card.isReversed,
+        interpretation: card.meaning,
+      };
+    });
+
+    return map;
+  }, [question, selectedCardIds, spread, themeId, yearlyReadings]);
+
+  const yearlyMonths = useMemo<MonthData[]>(() => {
+    const monthList = buildMonthDataList();
+    const ids = Object.keys(fallbackYearlyReadings);
+    if (ids.length === 0) return monthList;
+
+    return ids
+      .sort()
+      .map((id) => monthList.find((month) => month.id === id) ?? {
+        id,
+        month: parseInt(id.split("-")[1], 10) - 1,
+        year: parseInt(id.split("-")[0], 10),
+        label: "",
+        status: fallbackYearlyReadings[id]?.status ?? "done",
+      });
+  }, [fallbackYearlyReadings]);
 
   const selectedCards = useMemo(
     () => resolveSelectedCards(selectedCardIds, themeId, question, spread),
@@ -92,10 +154,109 @@ export function ReadingResultScreen() {
   const summary = resultSummary || buildResultSummary(themeId, question, selectedCards, spread);
   const messages = chatMessages.length > 0 ? chatMessages : buildConversation(themeId, question, spread, selectedCards);
 
+  useEffect(() => {
+    if (isYearlyFlow || resultSummary || selectedCards.length === 0) return;
+
+    let cancelled = false;
+
+    async function generateInterpretation() {
+      if (!aiApi.isConfigured()) return;
+
+      setIsGenerating(true);
+      try {
+        const userContext = question.trim() || t("Result.default_question");
+        const cardsPayload = selectedCards.map((card) => ({
+          key: card.imageUrl,
+          name: card.name,
+          ...buildOrientationPayload(!!card.isReversed),
+        }));
+
+        let accumulated = "";
+        await aiApi.streamCounselingResult(
+          {
+            userContext,
+            cardSelection: {
+              type: selectedCards.length === 1 ? "single" : "triple",
+              cards: cardsPayload,
+            },
+            locale,
+          },
+          (chunk) => {
+            if (cancelled) return;
+            accumulated += chunk.text;
+            setResultSummary(accumulated);
+          },
+        );
+
+        if (cancelled || !accumulated) return;
+
+        setResultSummary(accumulated);
+
+        if (!hasSavedRef.current) {
+          hasSavedRef.current = true;
+          const chatId = await resolveChatIdentifier(user);
+          await historyService.saveReading({
+            userId: chatId.user_id ?? null,
+            guestId: chatId.guest_id ?? null,
+            question: userContext,
+            theme: getThemeLabel(themeId),
+            readingType: "theme",
+            cards: selectedCards.map((card) => ({
+              name: card.name,
+              image: card.imageUrl,
+              imageUrl: card.imageUrl,
+              category: card.category,
+              number: card.number,
+              isReversed: card.isReversed,
+            })),
+            interpretationSummary: accumulated,
+          });
+        }
+      } catch (error) {
+        if (!cancelled && __DEV__) {
+          console.warn("AI interpretation failed:", error);
+        }
+      } finally {
+        if (!cancelled) setIsGenerating(false);
+      }
+    }
+
+    generateInterpretation();
+    return () => {
+      cancelled = true;
+    };
+  }, [isYearlyFlow, resultSummary, selectedCards, question, themeId, locale, user, setResultSummary]);
+
   const handleRestart = () => {
     resetReading();
-    router.replace("/reading/theme");
+    useYearlyReadingStore.getState().reset();
+    router.replace(spread === "yearly" || spread === "monthly-select" ? "/reading/yearly" : "/reading/theme");
   };
+
+  if (isYearlyFlow) {
+    return (
+      <Screen contentStyle={styles.screen}>
+        <View style={styles.headerBlock}>
+          <Heading level={1} style={styles.title}>
+            {t("Result.yearly_monthly_title", "Yearly / Monthly Reading")}
+          </Heading>
+          <LocalizedText muted style={styles.subtitle}>
+            {getReadingDeckTitle(spread)}
+          </LocalizedText>
+        </View>
+
+        <ScrollView contentContainerStyle={styles.cardStack} showsVerticalScrollIndicator={false}>
+          <FortuneTimelineView months={yearlyMonths} readings={fallbackYearlyReadings} isInteractive={false} />
+        </ScrollView>
+
+        <View style={styles.actionsRow}>
+          <Button onPress={handleRestart} style={styles.primaryAction}>
+            {t("Yearly.return_home", t("Result.go_home", "Go Home"))}
+          </Button>
+        </View>
+      </Screen>
+    );
+  }
 
   return (
     <Screen contentStyle={styles.screen}>
@@ -115,7 +276,16 @@ export function ReadingResultScreen() {
         <LocalizedText muted style={styles.sectionLabel}>
           {getReadingDeckTitle(spread)}
         </LocalizedText>
-        <LocalizedText style={styles.summaryText}>{summary}</LocalizedText>
+        {isGenerating && !resultSummary ? (
+          <View style={styles.loadingRow}>
+            <ActivityIndicator color={colors.accent} />
+            <LocalizedText muted style={styles.loadingText}>
+              {t("Result.ai_preparing", "미오가 카드를 해석하고 있어요...")}
+            </LocalizedText>
+          </View>
+        ) : (
+          <LocalizedText style={styles.summaryText}>{summary}</LocalizedText>
+        )}
       </Card>
 
       <ScrollView contentContainerStyle={styles.cardStack} showsVerticalScrollIndicator={false}>
@@ -189,6 +359,15 @@ const styles = StyleSheet.create({
     letterSpacing: 1.1,
     fontSize: 11,
     lineHeight: 14,
+  },
+  loadingRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.sm,
+    paddingVertical: spacing.sm,
+  },
+  loadingText: {
+    fontSize: 14,
   },
   summaryText: {
     fontSize: 16,

@@ -5,7 +5,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { colors, radius, spacing, typography } from "../../theme";
 import { LocalizedText } from "./localized-text";
 
-type ButtonVariant = "primary" | "secondary" | "ghost";
+type ButtonVariant = "primary" | "secondary" | "ghost" | "light";
 type ButtonText = string | number;
 
 type ButtonProps = Omit<PressableProps, "style" | "children"> & {
@@ -28,6 +28,10 @@ const variantStyles: Record<ButtonVariant, ViewStyle> = {
     backgroundColor: "transparent",
     borderColor: colors.borderSoft,
   },
+  light: {
+    backgroundColor: colors.text,
+    borderColor: colors.text,
+  },
 };
 
 const variantLabelStyles: Record<ButtonVariant, TextStyle> = {
@@ -39,6 +43,9 @@ const variantLabelStyles: Record<ButtonVariant, TextStyle> = {
   },
   ghost: {
     color: colors.accent,
+  },
+  light: {
+    color: "#05040a",
   },
 };
 

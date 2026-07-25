@@ -85,4 +85,15 @@ describe("secure session storage", () => {
       data: { session: null, user: null },
     });
   });
+
+  it("exposes database and rpc methods needed by migrated services", async () => {
+    vi.stubEnv("EXPO_PUBLIC_SUPABASE_URL", "");
+    vi.stubEnv("EXPO_PUBLIC_SUPABASE_ANON_KEY", "");
+
+    const { supabase } = await import("../../src/lib/supabase");
+
+    expect(typeof supabase.from).toBe("function");
+    expect(typeof supabase.rpc).toBe("function");
+    expect(typeof supabase.storage.from).toBe("function");
+  });
 });

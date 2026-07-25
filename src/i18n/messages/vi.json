@@ -12,7 +12,8 @@
     "daily_refill_old": "300 tín dụng",
     "daily_refill_new": "1000 tín dụng",
     "launch_event": "Sự kiện ra mắt",
-    "event_period": "Đến ngày 28 tháng 2"
+    "event_period": "Đến ngày 28 tháng 2",
+    "lucky_reading": "✨ Nhận Bùa May Mắn Hàng Ngày"
   },
   "Metadata": {
     "title": "Meow Tarot - Bói Tarot AI cùng Bậc thầy Mèo huyền bí Mio",
@@ -313,6 +314,13 @@
     "ad_success": "Phần thưởng quảng cáo 300 tín dụng đã được nạp! 🐾",
     "ad_fail": "Tải quảng cáo thất bại!",
     "coming_soon": "Coming Soon",
+    "coming_soon_title": "Sắp ra mắt",
+    "coming_soon_desc": "Chúng tôi đang chuẩn bị phương thức thanh toán nội địa.\nVui lòng quay lại sau!",
+    "coming_soon_hint": "Phương thức thanh toán tiện lợi hơn sẽ sớm có mặt.",
+    "payment_open_web": "Tiếp tục thanh toán PayPal",
+    "payment_opening": "Đang mở trang thanh toán...",
+    "payment_web_desc": "Hoàn tất thanh toán an toàn trên meowtarot.app bằng PayPal, sau đó quay lại đây để xem tín dụng cập nhật.",
+    "payment_return_hint": "Sau khi thanh toán, quay lại ứng dụng để làm mới tín dụng.",
     "payment_success_title": "Thanh toán thành công!",
     "payment_success_desc1": "Thanh toán {amount} của bạn đã hoàn tất.",
     "payment_success_desc2": "{credits} credit đã được nạp vào tài khoản. 🐾",

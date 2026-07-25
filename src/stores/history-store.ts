@@ -1,66 +1,40 @@
 import { create } from "zustand";
 
-import tarotDataFull from "../data/tarot-data-full.json";
+import { historyService } from "../services/history-service";
 import type { UnifiedHistoryItem } from "../types/history";
 
-const cards = tarotDataFull as Array<{
-  name_en: string;
-  image_url: string;
-  category: string;
-  number: number;
-  upright_meaning_en: string;
-}>;
-
-function buildSeedHistory(): UnifiedHistoryItem[] {
-  return [
-    {
-      id: "history-1",
-      type: "chat",
-      title: "Love / Relationship",
-      subtitle: "Will this relationship deepen?",
-      createdAt: "2026-04-12T10:00:00.000Z",
-      data: {
-        summary: "The spread suggests a deeper bond through direct communication.",
-        cards: cards.slice(0, 3),
-      },
-    },
-    {
-      id: "history-2",
-      type: "yearly",
-      title: "2026 Yearly Forecast",
-      subtitle: "12-card yearly reading",
-      createdAt: "2026-04-10T08:30:00.000Z",
-      data: {
-        summary: "The year opens slowly and gains momentum through summer.",
-        cards: cards.slice(3, 15),
-      },
-    },
-    {
-      id: "history-3",
-      type: "talisman",
-      title: "Lucky Talisman",
-      subtitle: "Protection for confidence and focus",
-      createdAt: "2026-04-08T15:15:00.000Z",
-      data: {
-        summary: "A moonlit charm for calm focus.",
-      },
-    },
-  ];
-}
+type HistoryIdentifier = {
+  userId: string;
+};
 
 type HistoryState = {
   items: UnifiedHistoryItem[];
   selectedId: string | null;
+  isLoading: boolean;
+  error: string | null;
+  page: number;
+  pageSize: number;
+  hasMore: boolean;
+  totalCount: number;
+  lastIdentifier: HistoryIdentifier | null;
   setHistory: (items: UnifiedHistoryItem[]) => void;
   appendHistory: (item: UnifiedHistoryItem) => void;
   selectHistoryItem: (id: string | null) => void;
   getHistoryItemById: (id: string) => UnifiedHistoryItem | null;
-  hydrateSeedHistory: () => void;
+  loadHistory: (identifier: HistoryIdentifier) => Promise<void>;
+  loadMoreHistory: () => Promise<void>;
 };
 
 export const useHistoryStore = create<HistoryState>((set, get) => ({
   items: [],
   selectedId: null,
+  isLoading: false,
+  error: null,
+  page: 0,
+  pageSize: 20,
+  hasMore: false,
+  totalCount: 0,
+  lastIdentifier: null,
 
   setHistory: (items) => set({ items }),
 
@@ -73,13 +47,63 @@ export const useHistoryStore = create<HistoryState>((set, get) => ({
 
   getHistoryItemById: (id) => get().items.find((item) => item.id === id) ?? null,
 
-  hydrateSeedHistory: () => {
-    const currentItems = get().items;
+  loadHistory: async (identifier) => {
+    const { pageSize } = get();
+    set({ isLoading: true, error: null, page: 0, lastIdentifier: identifier });
 
-    if (currentItems.length > 0) {
+    try {
+      const result = await historyService.getUnifiedHistory({
+        userId: identifier.userId,
+        page: 0,
+        pageSize,
+      });
+
+      set({
+        items: result.history,
+        page: result.currentPage,
+        hasMore: result.hasMore,
+        totalCount: result.totalCount,
+        isLoading: false,
+        error: null,
+      });
+    } catch (error) {
+      set({
+        isLoading: false,
+        error: error instanceof Error ? error.message : "Failed to load history",
+      });
+    }
+  },
+
+  loadMoreHistory: async () => {
+    const { lastIdentifier, hasMore, isLoading, page, pageSize, items } = get();
+
+    if (!lastIdentifier || !hasMore || isLoading) {
       return;
     }
 
-    set({ items: buildSeedHistory() });
+    const nextPage = page + 1;
+    set({ isLoading: true, error: null });
+
+    try {
+      const result = await historyService.getUnifiedHistory({
+        userId: lastIdentifier.userId,
+        page: nextPage,
+        pageSize,
+      });
+
+      set({
+        items: [...items, ...result.history],
+        page: result.currentPage,
+        hasMore: result.hasMore,
+        totalCount: result.totalCount,
+        isLoading: false,
+        error: null,
+      });
+    } catch (error) {
+      set({
+        isLoading: false,
+        error: error instanceof Error ? error.message : "Failed to load more history",
+      });
+    }
   },
 }));

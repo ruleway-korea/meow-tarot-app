@@ -4,15 +4,13 @@ const authMocks = vi.hoisted(() => ({
   getSession: vi.fn(),
   getUser: vi.fn(),
   signOut: vi.fn(),
-  signInWithPassword: vi.fn(),
-  signUpWithPassword: vi.fn(),
+  signIn: vi.fn(),
+  signUp: vi.fn(),
   onAuthStateChange: vi.fn(),
 }));
 
-vi.mock("../../src/lib/supabase", () => ({
-  supabase: {
-    auth: authMocks,
-  },
+vi.mock("../../src/services/auth-service", () => ({
+  authService: authMocks,
 }));
 
 describe("auth store", () => {
@@ -21,8 +19,8 @@ describe("auth store", () => {
     authMocks.getSession.mockReset();
     authMocks.getUser.mockReset();
     authMocks.signOut.mockReset();
-    authMocks.signInWithPassword.mockReset();
-    authMocks.signUpWithPassword.mockReset();
+    authMocks.signIn.mockReset();
+    authMocks.signUp.mockReset();
     authMocks.onAuthStateChange.mockReset();
     authMocks.onAuthStateChange.mockReturnValue({
       data: {
@@ -34,16 +32,13 @@ describe("auth store", () => {
   });
 
   it("signs in with password and syncs the session", async () => {
-    authMocks.signInWithPassword.mockResolvedValueOnce({
-      data: {
+    authMocks.signIn.mockResolvedValueOnce({
+      user: { id: "user-1" },
+      session: {
         user: { id: "user-1" },
-        session: {
-          user: { id: "user-1" },
-          access_token: "token-1",
-          refresh_token: "refresh-1",
-        },
+        access_token: "token-1",
+        refresh_token: "refresh-1",
       },
-      error: null,
     });
 
     const { useAuthStore } = await import("../../src/stores/auth-store");
@@ -54,7 +49,7 @@ describe("auth store", () => {
       refresh_token: "refresh-1",
     });
 
-    expect(authMocks.signInWithPassword).toHaveBeenCalledWith({
+    expect(authMocks.signIn).toHaveBeenCalledWith({
       email: "meow@example.com",
       password: "secret",
     });
@@ -63,16 +58,13 @@ describe("auth store", () => {
   });
 
   it("signs up with password and syncs the returned session", async () => {
-    authMocks.signUpWithPassword.mockResolvedValueOnce({
-      data: {
+    authMocks.signUp.mockResolvedValueOnce({
+      user: { id: "user-2" },
+      session: {
         user: { id: "user-2" },
-        session: {
-          user: { id: "user-2" },
-          access_token: "token-2",
-          refresh_token: "refresh-2",
-        },
+        access_token: "token-2",
+        refresh_token: "refresh-2",
       },
-      error: null,
     });
 
     const { useAuthStore } = await import("../../src/stores/auth-store");
@@ -83,10 +75,10 @@ describe("auth store", () => {
       refresh_token: "refresh-2",
     });
 
-    expect(authMocks.signUpWithPassword).toHaveBeenCalledWith({
+    expect(authMocks.signUp).toHaveBeenCalledWith({
       email: "star@cat.com",
       password: "moonbeam",
-    });
+    }, "ko");
     expect(useAuthStore.getState().isSignedIn).toBe(true);
     expect(useAuthStore.getState().status).toBe("authenticated");
   });

@@ -15,6 +15,7 @@ type ReadingState = {
   selectedCardIds: string[];
   chatMessages: ReadingChatMessage[];
   resultSummary: string;
+  sessionId: string;
   setReadingMode: (readingMode: ReadingMode) => void;
   setThemeId: (themeId: ReadingThemeId) => void;
   setSpread: (spread: ReadingSpread) => void;
@@ -23,6 +24,7 @@ type ReadingState = {
   setChatMessages: (chatMessages: ReadingChatMessage[]) => void;
   appendChatMessage: (message: ReadingChatMessage) => void;
   setResultSummary: (resultSummary: string) => void;
+  setSessionId: (sessionId: string) => void;
   resetReading: () => void;
 };
 
@@ -34,6 +36,7 @@ const initialState = {
   selectedCardIds: [] as string[],
   chatMessages: [] as ReadingChatMessage[],
   resultSummary: "",
+  sessionId: "",
 };
 
 export const useReadingStore = create<ReadingState>((set, get) => ({
@@ -61,5 +64,7 @@ export const useReadingStore = create<ReadingState>((set, get) => ({
 
   setResultSummary: (resultSummary) => set({ resultSummary }),
 
-  resetReading: () => set(initialState),
+  setSessionId: (sessionId: string) => set({ sessionId }),
+
+  resetReading: () => set({ ...initialState, sessionId: "" }),
 }));

@@ -33,31 +33,31 @@ export const readingThemes: ReadingThemeOption[] = [
     id: "love",
     labelKey: "ReadingMode.theme_love",
     descriptionKey: "ReadingMode.theme_love",
-    icon: "LO",
+    icon: "❤️",
   },
   {
     id: "work",
     labelKey: "ReadingMode.theme_work",
     descriptionKey: "ReadingMode.theme_work",
-    icon: "WK",
+    icon: "💼",
   },
   {
     id: "wealth",
     labelKey: "ReadingMode.theme_wealth",
     descriptionKey: "ReadingMode.theme_wealth",
-    icon: "$$",
+    icon: "💰",
   },
   {
     id: "health",
     labelKey: "ReadingMode.theme_health",
     descriptionKey: "ReadingMode.theme_health",
-    icon: "HL",
+    icon: "🌿",
   },
   {
     id: "general",
     labelKey: "ReadingMode.theme_general",
     descriptionKey: "ReadingMode.theme_general",
-    icon: "AL",
+    icon: "✨",
   },
 ];
 

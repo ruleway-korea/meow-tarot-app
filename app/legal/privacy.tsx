@@ -1,5 +1,5 @@
-import { RoutePlaceholder } from "@/components/route-placeholder";
+import { LegalScreen } from "@/features/legal/legal-screen";
 
 export default function PrivacyScreen() {
-  return <RoutePlaceholder title="Privacy" description="Privacy bootstrap screen." />;
+  return <LegalScreen kind="privacy" />;
 }

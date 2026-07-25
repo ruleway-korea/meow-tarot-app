@@ -1,40 +1,36 @@
-import { StyleSheet, View, type ViewStyle } from "react-native";
+import { Image, StyleSheet, View, type ViewStyle } from "react-native";
 import { useRouter } from "expo-router";
 
-import { Badge } from "../../components/primitives/badge";
+import { AppFooter } from "../../components/app-footer";
 import { Button } from "../../components/primitives/button";
-import { Card } from "../../components/primitives/card";
-import { Heading } from "../../components/primitives/heading";
 import { LocalizedText } from "../../components/primitives/localized-text";
 import { Screen } from "../../components/primitives/screen";
 import { getCurrentLocale, t } from "../../lib/i18n/runtime";
-import { colors, radius, spacing, typography } from "../../theme";
+import { colors, radius, spacing } from "../../theme";
 
 import { getDailyHomeSpread } from "./home-spread";
-import { getHomeSpreadCopy, getLocalizedTarotCardName } from "./home-copy";
+import { getLocalizedTarotCardName } from "./home-copy";
+import { getCardImageSource } from "../reading/card-assets";
+import logoImage from "../../../assets/images/meow-tarot-logo_bgremove.png";
 
 function HomeSpreadCard({
-  number,
   name,
-  category,
+  imageUrl,
   style,
 }: {
-  number: number;
   name: string;
-  category: string;
+  imageUrl: string;
   style: ViewStyle;
 }) {
   return (
     <View style={[styles.spreadCardShell, style]}>
-      <Card style={styles.spreadCard} contentStyle={styles.spreadCardContent}>
-        <LocalizedText style={styles.spreadNumber}>{String(number).padStart(2, "0")}</LocalizedText>
-        <Heading level={4} style={styles.spreadName}>
-          {name}
-        </Heading>
-        <LocalizedText muted style={styles.spreadCategory}>
-          {category}
-        </LocalizedText>
-      </Card>
+      <View style={styles.spreadImageFrame}>
+        <Image
+          accessibilityLabel={name}
+          source={getCardImageSource(imageUrl)}
+          style={styles.spreadImage}
+        />
+      </View>
     </View>
   );
 }
@@ -43,91 +39,89 @@ export function HomeScreen() {
   const spread = getDailyHomeSpread();
   const router = useRouter();
   const locale = getCurrentLocale();
-  const spreadCopy = getHomeSpreadCopy();
 
   return (
     <Screen contentStyle={styles.screen}>
       <View style={styles.backdropGlowOne} />
       <View style={styles.backdropGlowTwo} />
 
-      <View style={styles.heroBlock}>
-        <View style={styles.logoMark}>
-          <LocalizedText style={styles.logoMarkText}>MIO</LocalizedText>
+      <View style={styles.topGroup}>
+        <View style={styles.heroBlock}>
+          <Image
+            resizeMode="contain"
+            source={logoImage}
+            style={styles.logoImage}
+          />
+          <LocalizedText style={styles.intro}>{t("Index.intro_sophisticated")}</LocalizedText>
+          <LocalizedText style={styles.emphasis}>{t("Index.intro_empathetic")}</LocalizedText>
+          <LocalizedText muted style={styles.description}>
+            {t("Index.description")}
+          </LocalizedText>
         </View>
-        <Heading level={1} style={styles.title}>
-          {t("Index.title")}
-        </Heading>
-        <LocalizedText style={styles.intro}>{t("Index.intro_sophisticated")}</LocalizedText>
-        <LocalizedText style={styles.emphasis}>{t("Index.intro_empathetic")}</LocalizedText>
-        <LocalizedText muted style={styles.description}>
-          {t("Index.description")}
-        </LocalizedText>
-      </View>
 
-      <Button testID="home-main-cta" style={styles.primaryAction} onPress={() => router.push("/reading/chat")}>
-        {t("Index.cta")}
-      </Button>
-
-      <Card style={styles.yearlyCard} contentStyle={styles.yearlyCardContent}>
-        <Badge tone="accent" style={styles.sectionBadge}>
-          {t("Index.yearly_reading")}
-        </Badge>
-        <Heading level={2} style={styles.yearlyTitle}>
-          {t("Metadata.yearly.title")}
-        </Heading>
-        <LocalizedText muted style={styles.yearlyDescription}>
-          {t("Metadata.yearly.description")}
-        </LocalizedText>
+        <View style={styles.actionGroup}>
         <Button
-          variant="secondary"
-          style={styles.secondaryAction}
-          onPress={() => router.push({ pathname: "/reading/select", params: { spread: "yearly" } })}
+          testID="home-main-cta"
+          variant="light"
+          style={styles.primaryAction}
+          labelStyle={styles.primaryActionLabel}
+          onPress={() => router.push("/reading/chat")}
+        >
+          {t("Index.cta")}
+        </Button>
+
+        <Button
+          variant="ghost"
+          style={styles.yearlyLink}
+          labelStyle={styles.yearlyLinkLabel}
+          onPress={() => router.push("/reading/yearly")}
         >
           {t("Index.yearly_reading")}
         </Button>
-      </Card>
 
-      <Card style={styles.refillBanner} contentStyle={styles.refillBannerContent}>
-        <View style={styles.refillHeader}>
-          <Badge tone="success" style={styles.liveBadge}>
-            {t("Index.daily_refill_event")}
-          </Badge>
-          <LocalizedText style={styles.refillCopy}>{t("Index.daily_refill")}</LocalizedText>
-        </View>
+        <Button
+          variant="ghost"
+          style={styles.luckyLink}
+          labelStyle={styles.luckyLinkLabel}
+          onPress={() => router.push("/lucky" as never)}
+        >
+          {t("Index.lucky_reading")}
+        </Button>
+
+        <View style={styles.refillBanner}>
+          <LocalizedText style={styles.refillEvent}>
+            ✨{t("Index.daily_refill_event")} ✨
+          </LocalizedText>
         <View style={styles.refillPillRow}>
-          <View style={styles.refillPill}>
-            <LocalizedText muted style={styles.refillPillLabel}>
+            <LocalizedText style={styles.refillPillLabel}>
               {t("Index.daily_refill_old")}
             </LocalizedText>
-          </View>
-          <LocalizedText style={styles.refillArrow}>-&gt;</LocalizedText>
-          <View style={styles.refillPill}>
-            <LocalizedText style={styles.refillPillHighlight}>{t("Index.daily_refill_new")}</LocalizedText>
+            <LocalizedText style={styles.refillPillHighlight}>
+              {t("Index.daily_refill_new")}
+            </LocalizedText>
+        </View>
+          <View style={styles.eventRow}>
+            <LocalizedText style={styles.eventLabel}>{t("Index.launch_event")}</LocalizedText>
+            <LocalizedText style={styles.eventPeriod}>{t("Index.event_period")}</LocalizedText>
           </View>
         </View>
-      </Card>
+        </View>
+      </View>
 
       <View style={styles.spreadSection}>
-        <View style={styles.spreadHeader}>
-          <LocalizedText muted style={styles.spreadEyebrow}>
-            {spreadCopy.eyebrow}
-          </LocalizedText>
-          <Heading level={3} style={styles.spreadTitle}>
-            {spreadCopy.title}
-          </Heading>
-        </View>
         <View style={styles.spreadGrid}>
           {spread.map((card, index) => (
             <HomeSpreadCard
               key={`${card.number}-${card.name_en}`}
-              number={card.number}
               name={getLocalizedTarotCardName(card, locale)}
-              category={card.category}
+              imageUrl={card.image_url}
               style={spreadCardVariants[index]}
             />
           ))}
         </View>
       </View>
+
+      <AppFooter />
     </Screen>
   );
 }
@@ -135,8 +129,14 @@ export function HomeScreen() {
 const styles = StyleSheet.create({
   screen: {
     position: "relative",
-    paddingTop: spacing["2xl"],
-    gap: spacing.xl,
+    paddingTop: spacing["4xl"],
+    paddingBottom: spacing["2xl"],
+    justifyContent: "space-between", // 웹: min-h + justify-between → topGroup 상단, spreadSection 중간, Footer 하단
+  },
+  topGroup: {
+    width: "100%",
+    alignItems: "center",
+    gap: spacing["2xl"],
   },
   backdropGlowOne: {
     position: "absolute",
@@ -159,171 +159,187 @@ const styles = StyleSheet.create({
     opacity: 0.08,
   },
   heroBlock: {
-    gap: spacing.sm,
-  },
-  logoMark: {
-    alignSelf: "flex-start",
-    width: 44,
-    height: 44,
-    borderRadius: radius.full,
     alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: colors.surfaceAlt,
-    borderWidth: 1,
-    borderColor: colors.border,
+    gap: spacing.lg,
   },
-  logoMarkText: {
-    fontSize: 12,
-    lineHeight: 14,
-    color: colors.accent,
-    fontFamily: typography.monoFontFamily.default,
-    letterSpacing: 1.4,
-  },
-  title: {
-    marginTop: spacing.sm,
-    fontSize: 44,
-    lineHeight: 46,
+  logoImage: {
+    width: "100%",
     maxWidth: 320,
+    height: 80,
   },
   intro: {
-    color: colors.accent,
-    fontSize: typography.caption.fontSize,
-    lineHeight: typography.caption.lineHeight,
-    letterSpacing: 0.8,
-    textTransform: "uppercase",
+    color: "rgba(248,246,255,0.8)",
+    fontSize: 20,
+    lineHeight: 26,
+    fontWeight: "500",
+    textAlign: "center",
   },
   emphasis: {
+    color: colors.accent,
     fontSize: 20,
     lineHeight: 28,
     fontWeight: "600",
+    textAlign: "center",
   },
   description: {
     maxWidth: 360,
     color: colors.mutedText,
+    fontSize: 14,
+    lineHeight: 22,
+    textAlign: "center",
+  },
+  actionGroup: {
+    width: "100%",
+    alignItems: "center",
+    gap: spacing.lg,
   },
   primaryAction: {
     alignSelf: "stretch",
+    minHeight: 62,
+    borderRadius: radius.full,
+    shadowColor: colors.text,
+    shadowOpacity: 0.2,
+    shadowRadius: 30,
+    elevation: 4,
   },
-  yearlyCard: {
-    backgroundColor: colors.surfaceAlt,
-  },
-  yearlyCardContent: {
-    gap: spacing.sm,
-  },
-  sectionBadge: {
-    marginBottom: spacing.xs,
-  },
-  yearlyTitle: {
-    fontSize: 24,
-    lineHeight: 30,
-  },
-  yearlyDescription: {
-    color: colors.mutedText,
-  },
-  secondaryAction: {
-    alignSelf: "flex-start",
-    marginTop: spacing.xs,
-  },
-  refillBanner: {
-    backgroundColor: colors.surfaceMuted,
-  },
-  refillBannerContent: {
-    gap: spacing.sm,
-  },
-  refillHeader: {
-    gap: spacing.sm,
-  },
-  liveBadge: {
-    alignSelf: "flex-start",
-  },
-  refillCopy: {
+  primaryActionLabel: {
     fontSize: 18,
     lineHeight: 24,
-    fontWeight: "600",
+    fontWeight: "700",
+    letterSpacing: 0,
+  },
+  yearlyLink: {
+    minHeight: 28,
+    paddingHorizontal: 0,
+    paddingVertical: 0,
+    borderWidth: 0,
+    borderBottomWidth: 1,
+    borderRadius: 0,
+    borderColor: "transparent",
+  },
+  yearlyLinkLabel: {
+    color: colors.mutedText,
+    fontSize: 12,
+    lineHeight: 16,
+    fontWeight: "700",
+  },
+  luckyLink: {
+    minHeight: 28,
+    paddingHorizontal: 0,
+    paddingVertical: 0,
+    borderWidth: 0,
+    borderBottomWidth: 1,
+    borderRadius: 0,
+    borderColor: "transparent",
+  },
+  luckyLinkLabel: {
+    color: colors.accent,
+    fontSize: 12,
+    lineHeight: 16,
+    fontWeight: "700",
+  },
+  refillBanner: {
+    alignSelf: "center",
+    alignItems: "center",
+    gap: spacing.xs,
+    borderRadius: radius.full,
+    borderWidth: 1,
+    borderColor: "rgba(212,166,74,0.5)",
+    backgroundColor: "rgba(212,166,74,0.22)",
+    paddingHorizontal: spacing.xl,
+    paddingVertical: spacing.md,
+    shadowColor: colors.accent,
+    shadowOpacity: 0.3,
+    shadowRadius: 20,
+    elevation: 4,
+  },
+  refillEvent: {
+    color: colors.accent,
+    fontSize: 14,
+    lineHeight: 18,
+    fontWeight: "700",
+    textAlign: "center",
   },
   refillPillRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: spacing.sm,
-    flexWrap: "wrap",
-  },
-  refillPill: {
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderRadius: radius.full,
-    backgroundColor: colors.backgroundElevated,
-    borderWidth: 1,
-    borderColor: colors.borderSoft,
-  },
-  refillPillLabel: {
-    color: colors.mutedText,
-  },
-  refillPillHighlight: {
-    color: colors.success,
-    fontWeight: "600",
-  },
-  refillArrow: {
-    color: colors.accent,
-    fontSize: 16,
-    lineHeight: 20,
-  },
-  spreadSection: {
-    gap: spacing.md,
-  },
-  spreadHeader: {
     gap: spacing.xs,
   },
-  spreadEyebrow: {
-    color: colors.accent,
-    textTransform: "uppercase",
-    letterSpacing: 1.1,
+  refillPillLabel: {
+    color: "rgba(173,165,191,0.6)",
+    fontSize: 12,
+    lineHeight: 16,
+    textDecorationLine: "line-through",
   },
-  spreadTitle: {
-    fontSize: 18,
-    lineHeight: 24,
+  refillPillHighlight: {
+    color: colors.accent,
+    fontSize: 12,
+    lineHeight: 16,
+    fontWeight: "800",
+  },
+  eventRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.sm,
+  },
+  eventLabel: {
+    color: "rgba(212,166,74,0.8)",
+    fontSize: 9,
+    lineHeight: 12,
+    fontWeight: "700",
+    letterSpacing: 1.4,
+    textTransform: "uppercase",
+  },
+  eventPeriod: {
+    color: "rgba(212,166,74,0.72)",
+    fontSize: 9,
+    lineHeight: 12,
+    fontWeight: "500",
+  },
+  spreadSection: {
+    width: "100%",
+    height: 132,
+    alignItems: "center",
+    justifyContent: "flex-end",
   },
   spreadGrid: {
     flexDirection: "row",
-    gap: spacing.sm,
-    flexWrap: "wrap",
+    gap: spacing.xs,
+    justifyContent: "center",
+    opacity: 0.8,
   },
   spreadCardShell: {
-    flexGrow: 1,
-    flexBasis: "46%",
+    width: 76,
+    alignItems: "center",
   },
-  spreadCard: {
+  spreadImageFrame: {
+    width: 76,
+    aspectRatio: 2 / 3.5,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.1)",
+    overflow: "hidden",
     backgroundColor: colors.surface,
-    minHeight: 124,
+    shadowColor: "#000000",
+    shadowOpacity: 0.45,
+    shadowRadius: 28,
+    elevation: 8,
   },
-  spreadCardContent: {
-    gap: spacing.xs,
-  },
-  spreadNumber: {
-    color: colors.accent,
-    fontFamily: typography.monoFontFamily.default,
-    fontSize: 12,
-    lineHeight: 14,
-    letterSpacing: 1.4,
-  },
-  spreadName: {
-    fontSize: 14,
-    lineHeight: 18,
-  },
-  spreadCategory: {
-    fontSize: 12,
-    lineHeight: 16,
+  spreadImage: {
+    width: "100%",
+    height: "100%",
   },
   spreadCard0: {
-    transform: [{ rotate: "-2deg" }, { translateY: 0 }],
+    transform: [{ rotate: "-25deg" }, { translateX: -24 }, { translateY: 16 }],
   },
   spreadCard1: {
-    transform: [{ rotate: "1deg" }, { translateY: 8 }],
+    transform: [{ rotate: "-10deg" }, { translateX: -8 }],
   },
   spreadCard2: {
-    transform: [{ rotate: "-1deg" }, { translateY: -4 }],
+    transform: [{ rotate: "10deg" }, { translateX: 8 }],
   },
   spreadCard3: {
-    transform: [{ rotate: "2deg" }, { translateY: 4 }],
+    transform: [{ rotate: "25deg" }, { translateX: 24 }, { translateY: 16 }],
   },
 });
 

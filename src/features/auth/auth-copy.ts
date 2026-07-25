@@ -2,49 +2,61 @@ import type { SupportedLocale } from "../../lib/i18n";
 
 type LoginCopy = {
   subtitle: string;
-  passwordLabel: string;
-  passwordPlaceholder: string;
   submitLabel: string;
   submittingLabel: string;
   siblingPrompt: string;
   siblingCta: string;
   errorLabel: string;
   helperText: string;
+  emailSentLabel: string;
+  dividerLabel: string;
+  googleLabel: string;
+  facebookLabel: string;
+  comingSoonLabel: string;
 };
 
 const loginCopy: Record<SupportedLocale, LoginCopy> = {
   en: {
-    subtitle: "Sign in with your email and password",
-    passwordLabel: "Password",
-    passwordPlaceholder: "Enter your password",
-    submitLabel: "Sign In",
-    submittingLabel: "Signing In...",
+    subtitle: "Sign in easily with a Magic Link",
+    submitLabel: "Send Magic Link",
+    submittingLabel: "Sending Link...",
     siblingPrompt: "New traveler?",
-    siblingCta: "Create Account",
-    errorLabel: "Failed to sign in.",
-    helperText: "Use the password tied to your account.",
+    siblingCta: "Create Magic Account",
+    errorLabel: "Failed to send the Magic Link.",
+    helperText: "Enter your email and open the link we send you.",
+    emailSentLabel: "If you don't receive the email, please check your spam folder.",
+    dividerLabel: "or oracle via",
+    googleLabel: "Google",
+    facebookLabel: "Facebook",
+    comingSoonLabel: "Coming Soon",
   },
   ko: {
-    subtitle: "이메일과 비밀번호로 로그인하세요",
-    passwordLabel: "비밀번호",
-    passwordPlaceholder: "비밀번호를 입력하세요",
-    submitLabel: "로그인",
-    submittingLabel: "로그인 중...",
+    subtitle: "매직 링크로 간편하게 로그인하세요",
+    submitLabel: "매직 링크 보내기",
+    submittingLabel: "링크를 보내는 중...",
     siblingPrompt: "처음 오셨나요?",
-    siblingCta: "회원가입",
-    errorLabel: "로그인에 실패했습니다.",
-    helperText: "계정에 연결된 비밀번호를 사용하세요.",
+    siblingCta: "매직 계정 만들기",
+    errorLabel: "매직 링크를 보내지 못했어요.",
+    helperText: "이메일을 입력하고 받은 링크를 열어주세요.",
+    emailSentLabel: "이메일이 보이지 않으면 스팸함을 확인해주세요.",
+    dividerLabel: "또는 다음으로 계속",
+    googleLabel: "Google",
+    facebookLabel: "Facebook",
+    comingSoonLabel: "준비 중",
   },
   vi: {
-    subtitle: "Đăng nhập bằng email và mật khẩu của bạn",
-    passwordLabel: "Mật khẩu",
-    passwordPlaceholder: "Nhập mật khẩu của bạn",
-    submitLabel: "Đăng nhập",
-    submittingLabel: "Đang đăng nhập...",
-    siblingPrompt: "Người mới đến?",
+    subtitle: "Đăng nhập dễ dàng bằng Magic Link",
+    submitLabel: "Gửi Magic Link",
+    submittingLabel: "Đang gửi liên kết...",
+    siblingPrompt: "Bạn mới đến?",
     siblingCta: "Tạo tài khoản",
-    errorLabel: "Không thể đăng nhập.",
-    helperText: "Hãy dùng mật khẩu gắn với tài khoản của bạn.",
+    errorLabel: "Không thể gửi Magic Link.",
+    helperText: "Nhập email rồi mở liên kết được gửi đến bạn.",
+    emailSentLabel: "Nếu chưa thấy email, hãy kiểm tra thư mục spam.",
+    dividerLabel: "hoặc tiếp tục với",
+    googleLabel: "Google",
+    facebookLabel: "Facebook",
+    comingSoonLabel: "Sắp ra mắt",
   },
 };
 

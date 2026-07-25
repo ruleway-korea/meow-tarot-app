@@ -34,6 +34,9 @@ function host(tag: string, role?: string) {
 
 vi.mock("react-native", () => ({
   View: host("div"),
+  ScrollView: function ScrollView({ children, ...props }: any) {
+    return React.createElement("section", { ...props, "data-scroll-container": "true" }, children);
+  },
   Text: host("span"),
   TextInput: host("input"),
   Pressable: function Pressable(props: any) {
@@ -109,6 +112,14 @@ vi.mock("../../src/lib/i18n", () => ({
   }),
 }));
 
+vi.mock("../../src/services", () => ({
+  authService: {
+    getGuestId: vi.fn(),
+    signInWithOtp: vi.fn(),
+    signInWithOAuth: vi.fn(),
+  },
+}));
+
 import LoginScreen from "../../src/features/auth/login-screen";
 import SignupScreen from "../../src/features/auth/signup-screen";
 
@@ -119,15 +130,16 @@ describe("auth screens", () => {
     const markup = renderToStaticMarkup(React.createElement(LoginScreen));
 
     expect(markup).toContain("Welcome Back");
-    expect(markup).toContain("Sign in with your email and password");
+    expect(markup).toContain("Sign in easily with a Magic Link");
     expect(markup).toContain("Email Address");
-    expect(markup).toContain("Password");
-    expect(markup).toContain("Enter your password");
-    expect(markup).toContain("Sign In");
-    expect(markup).toContain("Create Account");
+    expect(markup).toContain("Send Magic Link");
+    expect(markup).toContain("Google");
+    expect(markup).toContain("Facebook");
+    expect(markup).toContain("Create Magic Account");
 
-    expect(runtimeState.pressableProps).toHaveLength(2);
-    (runtimeState.pressableProps[1].onPress as () => void)();
+    const pressables = runtimeState.pressableProps.filter(Boolean);
+    expect(pressables).toHaveLength(4);
+    (pressables[3].onPress as () => void)();
     expect(runtimeState.push).toHaveBeenCalledWith({
       pathname: "/auth/signup",
       params: { returnUrl: "/reading/chat" },
@@ -143,13 +155,12 @@ describe("auth screens", () => {
     expect(markup).toContain("Welcome to the Journey");
     expect(markup).toContain("Begin your journey into the mystical arts");
     expect(markup).toContain("Email Address");
-    expect(markup).toContain("Secret Key (Password)");
-    expect(markup).toContain("Confirm Secret Key");
     expect(markup).toContain("Join Now");
     expect(markup).toContain("Login Here");
 
-    expect(runtimeState.pressableProps).toHaveLength(2);
-    (runtimeState.pressableProps[1].onPress as () => void)();
+    const pressables = runtimeState.pressableProps.filter(Boolean);
+    expect(pressables).toHaveLength(2);
+    (pressables[1].onPress as () => void)();
     expect(runtimeState.push).toHaveBeenCalledWith({
       pathname: "/auth/login",
       params: { returnUrl: "/reading/chat" },

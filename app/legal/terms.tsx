@@ -1,5 +1,5 @@
-import { RoutePlaceholder } from "@/components/route-placeholder";
+import { LegalScreen } from "@/features/legal/legal-screen";
 
 export default function TermsScreen() {
-  return <RoutePlaceholder title="Terms" description="Terms bootstrap screen." />;
+  return <LegalScreen kind="terms" />;
 }

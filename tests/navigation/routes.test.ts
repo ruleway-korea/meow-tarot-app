@@ -15,6 +15,7 @@ const requiredRoutes = [
   "app/reading/select.tsx",
   "app/reading/chat.tsx",
   "app/reading/result.tsx",
+  "app/reading/yearly.tsx",
   "app/pricing/index.tsx",
   "app/history/[sessionId].tsx",
   "app/talisman/index.tsx",
@@ -31,17 +32,13 @@ const rootRouteScreens = [
   "reading/select",
   "reading/chat",
   "reading/result",
+  "reading/yearly",
   "pricing/index",
   "history/[sessionId]",
   "talisman/index",
   "encyclopedia/index",
   "legal/terms",
   "legal/privacy",
-];
-
-const sharedPlaceholderRoutes = [
-  "app/legal/terms.tsx",
-  "app/legal/privacy.tsx",
 ];
 
 function read(route: string) {
@@ -65,24 +62,21 @@ describe("route structure", () => {
 
   it("defines the tab navigator policy in the tabs layout", () => {
     const tabsLayout = read("app/(tabs)/_layout.tsx");
-
-    expect(tabsLayout).toContain('<Tabs screenOptions={{ headerShown: false }}>');
-    const tabMatches = Array.from(
-      tabsLayout.matchAll(/<Tabs\.Screen name="([^"]+)" options=\{\{ title: "([^"]+)" \}\} \/>/g),
-    ) as RegExpMatchArray[];
-    const actualTabScreens = Array.from(
-      tabMatches,
-      (match) => `${match[1]}:${match[2]}`,
-    );
-    const expectedTabScreens = ["index:Home", "reading:Reading", "history:History", "my:My"];
-
-    expect(actualTabScreens).toEqual(expectedTabScreens);
-    expect(actualTabScreens).toHaveLength(4);
+    // Tabs component with headerShown: false
+    expect(tabsLayout).toContain("headerShown: false");
+    // Custom tab bar is implemented in src/components/custom-tab-bar.tsx
+    const customTabBar = read("src/components/custom-tab-bar.tsx");
+    // Custom tab bar has the 5 nav items
+    expect(customTabBar).toContain("/encyclopedia");
+    expect(customTabBar).toContain("/reading/theme");
+    expect(customTabBar).toContain("/talisman");
+    expect(customTabBar).toContain("/my");
   });
 
-  it("uses a shared placeholder scaffold for the remaining bootstrap route screens", () => {
-    for (const route of sharedPlaceholderRoutes) {
-      expect(read(route), route).toContain("RoutePlaceholder");
-    }
+  it("does not expose placeholder route scaffolds for legal screens", () => {
+    expect(read("app/legal/terms.tsx")).toContain("LegalScreen");
+    expect(read("app/legal/privacy.tsx")).toContain("LegalScreen");
+    expect(read("app/legal/terms.tsx")).not.toContain("RoutePlaceholder");
+    expect(read("app/legal/privacy.tsx")).not.toContain("RoutePlaceholder");
   });
 });

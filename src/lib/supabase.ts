@@ -1,4 +1,4 @@
-import { createClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 import type { KeyValueStorage } from "./storage/secure-store";
 import { getKeyValueStorage } from "./storage/secure-store";
@@ -38,13 +38,16 @@ type SupabaseAuthClient = {
 
 export type SupabaseClientLike = {
   auth: SupabaseAuthClient;
+  from: SupabaseClient["from"];
+  rpc: SupabaseClient["rpc"];
+  storage: SupabaseClient["storage"];
 };
 
 const SUPABASE_URL = process.env.EXPO_PUBLIC_SUPABASE_URL?.trim() ?? "";
 const SUPABASE_ANON_KEY = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY?.trim() ?? "";
 
 function missingConfigError() {
-  return new Error("Supabase auth is not configured");
+  return new Error("Supabase is not configured");
 }
 
 async function createSupabaseStorage(): Promise<KeyValueStorage> {
@@ -82,10 +85,48 @@ function createMissingConfigAuthClient(): SupabaseAuthClient {
   };
 }
 
-function createConfiguredAuthClient() {
+function createMissingConfigQueryBuilder() {
+  const error = missingConfigError();
+  const builder = {
+    select: () => builder,
+    insert: () => builder,
+    update: () => builder,
+    delete: () => builder,
+    upsert: () => builder,
+    eq: () => builder,
+    is: () => builder,
+    order: () => builder,
+    range: () => builder,
+    limit: () => builder,
+    single: async () => ({ data: null, error }),
+    maybeSingle: async () => ({ data: null, error }),
+    then: (resolve: (value: { data: null; error: Error }) => void) => resolve({ data: null, error }),
+  };
+
+  return builder;
+}
+
+function createMissingConfigClient(): SupabaseClientLike {
+  const error = missingConfigError();
+
+  return {
+    auth: createMissingConfigAuthClient(),
+    from: (() => createMissingConfigQueryBuilder()) as unknown as SupabaseClient["from"],
+    rpc: (async () => ({ data: null, error })) as unknown as SupabaseClient["rpc"],
+    storage: {
+      from: () => ({
+        upload: async () => ({ data: null, error }),
+        download: async () => ({ data: null, error }),
+        getPublicUrl: () => ({ data: { publicUrl: "" } }),
+      }),
+    } as unknown as SupabaseClient["storage"],
+  };
+}
+
+function createConfiguredClient(): SupabaseClientLike {
   const storagePromise = createSupabaseStorage();
 
-  return createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+  const client = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
     auth: {
       storage: {
         getItem: async (key: string) => {
@@ -105,12 +146,21 @@ function createConfiguredAuthClient() {
       detectSessionInUrl: false,
       autoRefreshToken: true,
     },
-  }).auth as unknown as SupabaseAuthClient;
+  }) as unknown as SupabaseClientLike;
+
+  const authWithCompatibility = client.auth as SupabaseAuthClient & {
+    signUp?: SupabaseAuthClient["signUpWithPassword"];
+    signUpWithPassword?: SupabaseAuthClient["signUpWithPassword"];
+  };
+
+  if (!authWithCompatibility.signUpWithPassword && authWithCompatibility.signUp) {
+    authWithCompatibility.signUpWithPassword = authWithCompatibility.signUp;
+  }
+
+  return client;
 }
 
-export const supabase: SupabaseClientLike = {
-  auth: SUPABASE_URL && SUPABASE_ANON_KEY ? createConfiguredAuthClient() : createMissingConfigAuthClient(),
-};
+export const supabase: SupabaseClientLike = SUPABASE_URL && SUPABASE_ANON_KEY ? createConfiguredClient() : createMissingConfigClient();
 
 export function isSupabaseConfigured(): boolean {
   return SUPABASE_URL.length > 0 && SUPABASE_ANON_KEY.length > 0;
